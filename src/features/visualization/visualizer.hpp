@@ -3,7 +3,10 @@
 #include "../../shared/result.hpp"
 #include "../../shared/types.hpp"
 
-#include <matplotlibcpp.h>
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#include "matplotlibcpp.h"
+#pragma GCC diagnostic pop
 
 #include <span>
 #include <string_view>
