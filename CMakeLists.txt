@@ -73,6 +73,7 @@ add_library(ad_core
   src/features/planning/planner/astar_planner.cpp
   src/features/planning/planner/dijkstra_planner.cpp
   src/features/planning/planner_factory.cpp
+  src/features/planning/trajectory_generator.cpp
   src/features/planning/collision_checker/grid_collision_checker.cpp
   src/features/planning/planner_utils.cpp
   src/features/control/controller/pure_pursuit.cpp

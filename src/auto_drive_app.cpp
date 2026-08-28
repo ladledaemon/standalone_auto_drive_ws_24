@@ -7,6 +7,7 @@
 #ifdef __clang__
 #pragma clang diagnostic pop
 #endif
+#include "features/planning/trajectory_generator.hpp"
 #include "shared/map_loader.hpp"
 #include "shared/result.hpp"
 #include "shared/scenario_runtime.hpp"
@@ -398,6 +399,25 @@ auto main(int argc, char **argv) -> int {
     return 1;
   }
   const auto &preparedMap = *preparedMapResult;
+
+  ad::planning::VelocityProfileParams params = {.max_v = 1.2,
+                                                .max_a = 0.5,
+                                                .max_d = 0.5,
+                                                .max_v_y = 0.0,
+                                                .max_a_y = 0.0,
+                                                .max_d_y = 0.0,
+                                                .max_omega = 1.0,
+                                                .max_alpha = 1.0,
+                                                .max_lat_accel = 0.3};
+
+  const auto trajResult = ad::planning::generateTrajectory(*pathResult, params);
+  if (!trajResult) {
+    fmt::print(stderr, "Trajectory generation error: {}\n", trajResult.error().message);
+    return 1;
+  }
+
+  // デバッググラフを表示（グラフウィンドウを閉じるとシミュレーションが再開します）
+  ad::planning::debugPlotTrajectory(*trajResult);
 
   auto controllerResult = ad::scenario::createController(scenario);
   if (!controllerResult) {
