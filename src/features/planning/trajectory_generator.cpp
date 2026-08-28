@@ -117,44 +117,4 @@ namespace ad::planning {
   return traj;
 }
 
-void debugPlotTrajectory(const types::Trajectory &traj) {
-  if (traj.points.empty()) {
-    return;
-  }
-
-  std::vector<double> x, y, t, v_norm, omega;
-  for (const auto &pt : traj.points) {
-    x.push_back(pt.x);
-    y.push_back(pt.y);
-    t.push_back(pt.t);
-    // グローバル速度から進行方向の速度ノルムを復元
-    v_norm.push_back(std::hypot(pt.v_x, pt.v_y));
-    omega.push_back(pt.omega);
-  }
-
-  // 1. XY空間での軌跡表示
-  plt::figure();
-  plt::plot(x, y, {{"color", "blue"}, {"linestyle", "-"}});
-  plt::title("Trajectory (X-Y Plane)");
-  plt::xlabel("X [m]");
-  plt::ylabel("Y [m]");
-  plt::axis("equal");
-
-  // ★ 画面表示をやめて、画像として保存する
-  plt::save("debug_trajectory_xy.png");
-  plt::close();
-
-  // 2. 速度プロファイル (Time vs Velocity)
-  plt::figure();
-  plt::plot(t, v_norm, {{"color", "red"}, {"label", "Velocity [m/s]"}});
-  plt::plot(t, omega, {{"color", "green"}, {"linestyle", "--"}, {"label", "Omega [rad/s]"}});
-  plt::title("Velocity Profile");
-  plt::xlabel("Time [s]");
-  plt::legend();
-
-  // ★ 画面表示をやめて、画像として保存する
-  plt::save("debug_trajectory_vel.png");
-  plt::close();
-}
-
 } // namespace ad::planning

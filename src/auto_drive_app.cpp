@@ -416,8 +416,11 @@ auto main(int argc, char **argv) -> int {
     return 1;
   }
 
-  // デバッググラフを表示（グラフウィンドウを閉じるとシミュレーションが再開します）
-  ad::planning::debugPlotTrajectory(*trajResult);
+  // Visualizer 経由で安全に画像保存を呼び出す
+  const auto debugStatus = viz.debugPlotTrajectory(*trajResult);
+  if (!debugStatus) {
+    fmt::print(stderr, "Debug plot error: {}\n", debugStatus.error().message);
+  }
 
   auto controllerResult = ad::scenario::createController(scenario);
   if (!controllerResult) {

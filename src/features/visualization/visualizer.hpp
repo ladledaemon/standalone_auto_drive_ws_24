@@ -35,6 +35,7 @@ public:
       -> Status;
   [[nodiscard]] auto renderPath(std::span<const types::Point> path, const MapGeometry &map,
                                 std::string_view style) const -> Status;
+  [[nodiscard]] auto debugPlotTrajectory(const types::Trajectory &traj) const -> Status;
   [[nodiscard]] auto renderRobot(const types::Pose &pose, const types::Footprint &footprint,
                                  const MapGeometry &map) const -> Status;
   [[nodiscard]] auto renderMarker(const types::Point &point, const MapGeometry &map, double size,

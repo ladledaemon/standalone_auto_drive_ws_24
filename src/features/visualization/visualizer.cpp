@@ -142,6 +142,45 @@ auto Visualizer::renderPath(std::span<const types::Point> path, const MapGeometr
   return {};
 }
 
+auto Visualizer::debugPlotTrajectory(const types::Trajectory &traj) const -> Status {
+  if (traj.points.empty()) {
+    return tl::make_unexpected(
+        Error{.code = ErrorCode::EmptyCollection, .message = "Trajectory is empty."});
+  }
+
+  std::vector<double> x, y, t, v_norm, omega;
+  for (const auto &pt : traj.points) {
+    x.push_back(pt.x);
+    y.push_back(pt.y);
+    t.push_back(pt.t);
+    v_norm.push_back(std::hypot(pt.v_x, pt.v_y));
+    omega.push_back(pt.omega);
+  }
+
+  // 1. XY空間での軌跡表示
+  matplotlibcpp::figure();
+  matplotlibcpp::plot(x, y, {{"color", "blue"}, {"linestyle", "-"}});
+  matplotlibcpp::title("Trajectory (X-Y Plane)");
+  matplotlibcpp::xlabel("X [m]");
+  matplotlibcpp::ylabel("Y [m]");
+  matplotlibcpp::axis("equal");
+  matplotlibcpp::save("debug_trajectory_xy.png");
+  matplotlibcpp::close();
+
+  // 2. 速度プロファイル
+  matplotlibcpp::figure();
+  matplotlibcpp::plot(t, v_norm, {{"color", "red"}, {"label", "Velocity [m/s]"}});
+  matplotlibcpp::plot(t, omega,
+                      {{"color", "green"}, {"linestyle", "--"}, {"label", "Omega [rad/s]"}});
+  matplotlibcpp::title("Velocity Profile");
+  matplotlibcpp::xlabel("Time [s]");
+  matplotlibcpp::legend();
+  matplotlibcpp::save("debug_trajectory_vel.png");
+  matplotlibcpp::close();
+
+  return {};
+}
+
 auto Visualizer::renderRobot(const types::Pose &pose, const types::Footprint &footprint,
                              const MapGeometry &map) const -> Status {
   if (footprint.vertices.empty()) {

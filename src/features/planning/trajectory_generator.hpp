@@ -30,6 +30,4 @@ struct VelocityProfileParams {
 [[nodiscard]] auto generateTrajectory(const std::vector<types::Point> &path,
                                       const VelocityProfileParams &params)
     -> Result<types::Trajectory>;
-void debugPlotTrajectory(const types::Trajectory &traj);
-
 } // namespace ad::planning
