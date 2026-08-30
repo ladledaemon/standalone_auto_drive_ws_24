@@ -19,11 +19,11 @@ namespace ad::planning {
         Error{.code = ErrorCode::InvalidInput, .message = "Path must contain at least 2 points."});
   }
 
-  const std::size_t n = path.size();
+  const std::size_t n = path.size(); // 経路の点の数
   types::Trajectory traj;
-  traj.points.resize(n);
+  traj.points.resize(n); // 点の数に揃える
 
-  std::vector<double> distances(n, 0.0);
+  std::vector<double> distances(n, 0.0); // 今の点と次の点の距離
   std::vector<double> yaws(n, 0.0);
   std::vector<double> kappas(n, 0.0);
   std::vector<double> v_limit(n, params.max_v);
@@ -35,7 +35,7 @@ namespace ad::planning {
     traj.points[i].x = path[i].x;
     traj.points[i].y = path[i].y;
 
-    if (i < n - 1) {
+    if (i < n - 1) { // 最後の点以外
       const double dx = path[i + 1].x - path[i].x;
       const double dy = path[i + 1].y - path[i].y;
       distances[i] = std::hypot(dx, dy);
@@ -44,22 +44,22 @@ namespace ad::planning {
         return tl::make_unexpected(
             Error{.code = ErrorCode::InvalidInput, .message = "Duplicate points found in path."});
       }
-      yaws[i] = std::atan2(dy, dx);
-    } else {
-      yaws[i] = yaws[i - 1];
+      yaws[i] = std::atan2(dy, dx); // 次の点を向くようにする
+    } else {                        // 最後の点
+      yaws[i] = yaws[i - 1];        // 最後は向きを変えない
     }
   }
 
   for (std::size_t i = 1; i < n - 1; ++i) {
-    double dyaw = yaws[i] - yaws[i - 1];
+    double dyaw = yaws[i] - yaws[i - 1]; // 角度変化
     // 角度を -pi ~ pi に正規化
     dyaw = std::atan2(std::sin(dyaw), std::cos(dyaw));
-    kappas[i] = dyaw / distances[i - 1];
+    kappas[i] = dyaw / distances[i - 1]; // 曲率
 
-    if (std::abs(kappas[i]) > 1e-4) {
-      // 遠心力（横加速度）による制限速度[cite: 4]
+    if (std::abs(kappas[i]) > 1e-4) { // 曲率がある程度大きい
+      // 遠心力（横加速度）による制限速度
       const double v_curve = std::sqrt(params.max_lat_accel / std::abs(kappas[i]));
-      // モータの最大角速度による制限
+      // 最大角速度による制限
       const double v_omega = params.max_omega / std::abs(kappas[i]);
 
       v_limit[i] = std::min({v_limit[i], v_curve, v_omega});
@@ -75,7 +75,7 @@ namespace ad::planning {
   std::vector<double> v_fwd(n, 0.0);
   v_fwd[0] = 0.0; // 初速0
   for (std::size_t i = 0; i < n - 1; ++i) {
-    // 現在の速度から最大加速した場合の次点での速度[cite: 4]
+    // 現在の速度から最大加速した場合の次点での速度
     const double v_next = std::sqrt(v_fwd[i] * v_fwd[i] + 2.0 * params.max_a * distances[i]);
     v_fwd[i + 1] = std::min(v_limit[i + 1], v_next);
   }
@@ -86,7 +86,7 @@ namespace ad::planning {
   std::vector<double> v_bwd(n, 0.0);
   v_bwd[n - 1] = 0.0;
   for (int i = static_cast<int>(n) - 2; i >= 0; --i) {
-    // 次の点から最大減速で逆算した場合の現在点の速度[cite: 4]
+    // 次の点から最大減速で逆算した場合の現在点の速度
     const double v_prev =
         std::sqrt(v_bwd[i + 1] * v_bwd[i + 1] + 2.0 * params.max_d * distances[i]);
     // 順方向と逆方向の厳しい方（低い方）を採用[cite: 4]
